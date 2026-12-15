@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>E-shop</title>
+    <style>
+      :root {
+        --bg: #f2f5f7;
+        --card: #ffffff;
+        --ink: #14202b;
+        --muted: #5d6b78;
+        --line: #d5dde3;
+        --accent: #0f6e8c;
+        --accent-ink: #ffffff;
+        --sale: #b4382f;
+        --ok: #1b7a4b;
+        --star: #d98e04;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10181f;
+          --card: #18232c;
+          --ink: #e8eef2;
+          --muted: #93a2ae;
+          --line: #2a3945;
+          --accent: #4cb4d4;
+          --accent-ink: #0b1a22;
+          --sale: #ff8a80;
+          --ok: #5fd39a;
+          --star: #f0b429;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      h1, h2, h3 { margin: 0; }
+      .muted { color: var(--muted); }
+      .err { color: var(--sale); }
+      .ok { color: var(--ok); }
+
+      /* header */
+      .top {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap; padding: 14px 24px;
+        border-bottom: 1px solid var(--line); background: var(--card);
+        position: sticky; top: 0; z-index: 5;
+      }
+      .brand { font: 700 26px Georgia, serif; letter-spacing: -0.5px; color: var(--ink); }
+      .brand:hover { text-decoration: none; }
+      nav, .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      nav a {
+        padding: 6px 10px; border-radius: 6px; color: var(--ink);
+      }
+      nav a:hover, nav a.on { background: var(--bg); text-decoration: none; }
+      .badge {
+        display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px;
+        border-radius: 10px; background: var(--accent); color: var(--accent-ink);
+        font-size: 12px; text-align: center;
+      }
+
+      /* controls */
+      button, .btn {
+        font: inherit; padding: 8px 14px; border-radius: 6px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink);
+        cursor: pointer; display: inline-block;
+      }
+      .btn:hover { text-decoration: none; }
+      button.primary, .btn.primary {
+        background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+      }
+      button.danger { color: var(--sale); border-color: var(--sale); }
+      button.small { padding: 4px 10px; font-size: 14px; }
+      button:disabled { opacity: 0.4; cursor: default; }
+      input, select, textarea {
+        font: inherit; padding: 8px 10px; border-radius: 6px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink);
+        max-width: 100%;
+      }
+      textarea { width: 100%; resize: vertical; }
+      button:focus-visible, input:focus-visible, select:focus-visible,
+      textarea:focus-visible, a:focus-visible {
+        outline: 2px solid var(--accent); outline-offset: 2px;
+      }
+      label { display: block; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
+      label > input, label > select, label > textarea { display: block; width: 100%; margin-top: 4px; color: var(--ink); }
+
+      main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+      .page-title { font: 700 26px Georgia, serif; margin-bottom: 16px; }
+      .panel {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: 8px; padding: 20px; margin-bottom: 20px;
+      }
+      .narrow { max-width: 420px; margin: 24px auto; }
+      .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+      .toolbar input[type="search"] { flex: 1; min-width: 180px; }
+      .toolbar input[type="number"] { width: 100px; }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+      .row.end { justify-content: flex-end; }
+      .spread { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+      /* product grid */
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+      .item {
+        background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+        overflow: hidden; display: flex; flex-direction: column; position: relative;
+      }
+      .thumb {
+        height: 180px; background: var(--bg); display: grid; place-items: center;
+        font: 700 56px Georgia, serif; color: var(--muted); overflow: hidden;
+      }
+      .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .item .body { padding: 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+      .item h3 { font-size: 16px; }
+      .item h3 a { color: var(--ink); }
+      .cat { font-size: 13px; color: var(--muted); }
+      .price { font-weight: 700; }
+      .price s { color: var(--muted); font-weight: 400; margin-left: 6px; }
+      .price .now { color: var(--sale); }
+      .stars { color: var(--star); letter-spacing: 1px; font-size: 14px; }
+      .item .foot { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; }
+      .item .foot button { flex: 1; }
+      .heart {
+        position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 0;
+        border-radius: 50%; font-size: 18px; line-height: 1; display: grid; place-items: center;
+      }
+      .heart.on { color: var(--sale); border-color: var(--sale); }
+      .empty { grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--muted); }
+      .pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; }
+
+      /* product page */
+      .detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+      @media (max-width: 720px) { .detail { grid-template-columns: 1fr; } }
+      .detail .main-img { height: 360px; border-radius: 8px; border: 1px solid var(--line); }
+      .thumbs { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+      .thumbs button { padding: 0; width: 64px; height: 64px; overflow: hidden; }
+      .thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .thumbs button.on { border-color: var(--accent); outline: 2px solid var(--accent); }
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+      .chip { padding: 4px 12px; border-radius: 16px; }
+      .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+      .review { border-top: 1px solid var(--line); padding: 12px 0; }
+      .review:first-child { border-top: 0; }
+
+      /* tables */
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+      th { font-size: 13px; color: var(--muted); font-weight: 600; }
+      td.num, th.num { text-align: right; }
+      .mini { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; background: var(--bg); display: block; }
+      .qty { display: inline-flex; align-items: center; gap: 6px; }
+      .cart-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+      @media (max-width: 800px) { .cart-layout { grid-template-columns: 1fr; } }
+      .sum-line { display: flex; justify-content: space-between; padding: 4px 0; }
+      .sum-line.total { font-weight: 700; font-size: 18px; border-top: 1px solid var(--line); margin-top: 8px; padding-top: 10px; }
+
+      .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+      .tabs a { padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--card); }
+      .tabs a.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); text-decoration: none; }
+      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+      .form-grid .full { grid-column: 1 / -1; }
+
+      #toast {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        display: flex; flex-direction: column; gap: 8px; z-index: 20; align-items: center;
+        pointer-events: none;
+      }
+      .toast {
+        background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); max-width: 90vw;
+      }
+      .toast.bad { background: var(--sale); color: #fff; }
+      dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); padding: 20px; max-width: 380px; }
+      dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#/">E-shop</a>
+      <nav id="nav"></nav>
+      <div class="actions" id="actions"></div>
+    </header>
+    <main id="view"></main>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <dialog id="confirm">
+      <p id="confirmMsg"></p>
+      <div class="row end">
+        <button id="confirmNo">Cancel</button>
+        <button id="confirmYes" class="danger">Confirm</button>
+      </div>
+    </dialog>
+
+    <script>
+      /* ====== Settings: change this if your server runs somewhere else ====== */
+      const SERVER = "http://localhost:5001";
+      const API = SERVER + "/api/v1";
+      const FILES = SERVER + "/uploads/";
+      const PAGE_SIZE = 8;
+
+      /* ====== Small helpers ====== */
+      const $ = (id) => document.getElementById(id);
+      const money = (n) =>
+        new Intl.NumberFormat("en-EG", { style: "currency", currency: "EGP" }).format(Number(n) || 0);
+      const imgUrl = (name) => (!name ? "" : /^https?:/.test(name) ? name : FILES + name);
+
+      // h("div", {class:"x", onclick: fn}, child, child...) -> DOM element (text is never parsed as HTML)
+      function h(tag, attrs, ...kids) {
+        const el = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs || {})) {
+          if (v == null || v === false) continue;
+          if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+          else if (k === "class") el.className = v;
+          else if (k in el) el[k] = v;
+          else el.setAttribute(k, v === true ? "" : v);
+        }
+        el.append(...kids.flat(Infinity).filter((x) => x != null && x !== false));
+        return el;
+      }
+      function select(options, value, attrs) {
+        // options: [[value,label],...]
+        const el = h("select", attrs, options.map(([v, l]) => h("option", { value: v }, l)));
+        el.value = value == null ? "" : value;
+        return el;
+      }
+      const stars = (n) => {
+        const r = Math.round(Number(n) || 0);
+        return "★".repeat(r) + "☆".repeat(5 - r);
+      };
+
+      const store = {
+        get(k) {
+          try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; }
+        },
+        set(k, v) {
+          try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+        },
+      };
+      let session = store.get("session"); // { token, user }
+      let wishIds = new Set();
+      let cartCount = 0;
+      const brandName = (b) => b.title || b.name || b.slug || b._id; // tolerate older brand docs
+      const isAdmin = () => session && session.user && session.user.role === "admin";
+
+      function toast(msg, bad) {
+        const t = h("div", { class: "toast" + (bad ? " bad" : "") }, msg);
+        $("toast").append(t);
+        setTimeout(() => t.remove(), 3500);
+      }
+      function ask(message) {
+        return new Promise((resolve) => {
+          $("confirmMsg").textContent = message;
+          const dlg = $("confirm");
+          const done = (v) => { dlg.close(); resolve(v); };
+          $("confirmYes").onclick = () => done(true);
+          $("confirmNo").onclick = () => done(false);
+          dlg.showModal();
+        });
+      }
+
+      /* ====== API ====== */
+      async function api(path, { method = "GET", json, form } = {}) {
+        const headers = {};
+        if (session && session.token) headers.Authorization = "Bearer " + session.token;
+        let body;
+        if (form) body = form;
+        else if (json !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(json); }
+        let res;
+        try {
+          res = await fetch(API + path, { method, headers, body });
+        } catch (e) {
+          throw Object.assign(new Error("Cannot reach the server at " + SERVER + ". Is it running (and is cors enabled)?"), { status: 0 });
+        }
+        const data = res.status === 204 ? {} : await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401 && session) {
+            setSession(null);
+            toast("Please sign in again", true);
+          }
+          const first = data.errors && data.errors[0] && data.errors[0].msg;
+          throw Object.assign(new Error(first || data.message || "Request failed (" + res.status + ")"), { status: res.status });
+        }
+        return data;
+      }
+
+      function setSession(s) {
+        session = s;
+        store.set("session", s);
+        wishIds = new Set();
+        cartCount = 0;
+        if (!s) home.category = ""; // category list is login-only on the server
+        renderHeader();
+        if (s) refreshUserData();
+      }
+      async function refreshUserData() {
+        try {
+          const w = await api("/wishlists");
+          wishIds = new Set(w.data.map((p) => p._id));
+        } catch (e) {}
+        try {
+          const c = await api("/carts");
+          setBadge(c.numOfCartItems);
+        } catch (e) { setBadge(0); }
+        if (location.hash.startsWith("#/") && /^#\/($|product)/.test(location.hash)) render();
+      }
+      function setBadge(n) {
+        cartCount = n || 0;
+        const b = document.querySelector("#nav .badge");
+        if (b) b.textContent = cartCount;
+      }
+
+      function renderHeader() {
+        const path = location.hash.slice(1) || "/";
+        const link = (href, text, extra) =>
+          h("a", { href: "#" + href, class: path === href || (href !== "/" && path.startsWith(href)) ? "on" : "" }, text, extra);
+        const fill = (el, ...kids) => el.replaceChildren(...kids.flat(Infinity).filter(Boolean));
+        fill($("nav"),
+          link("/", "Shop"),
+          session ? link("/wishlist", "Wishlist") : null,
+          session ? link("/cart", "Cart", h("span", { class: "badge" }, cartCount)) : null,
+          isAdmin() ? link("/admin", "Admin") : null,
+        );
+        fill($("actions"),
+          session
+            ? [
+                h("span", { class: "muted" }, "Hi, " + session.user.name),
+                h("button", { onclick: () => { setSession(null); toast("Signed out"); location.hash = "#/"; } }, "Sign out"),
+              ]
+            : [
+                h("a", { class: "btn", href: "#/login" }, "Sign in"),
+                h("a", { class: "btn primary", href: "#/signup" }, "Sign up"),
+              ],
+        );
+      }
+
+      /* ====== Router ====== */
+      const routes = [
+        [/^\/$/, homePage],
+        [/^\/product\/([^/]+)$/, productPage],
+        [/^\/cart$/, cartPage],
+        [/^\/wishlist$/, wishlistPage],
+        [/^\/login$/, () => authPage("login")],
+        [/^\/signup$/, () => authPage("signup")],
+        [/^\/forgot$/, forgotPage],
+        [/^\/admin(?:\/([a-z]+))?$/, adminPage],
+      ];
+      let renderId = 0;
+      async function render() {
+        const id = ++renderId;
+        renderHeader();
+        const path = location.hash.slice(1) || "/";
+        let node;
+        const hit = routes.find(([re]) => re.test(path));
+        if (!hit) node = h("p", { class: "muted" }, "Page not found. ", h("a", { href: "#/" }, "Back to the shop"));
+        else {
+          $("view").replaceChildren(h("p", { class: "muted" }, "Loading…"));
+          try {
+            node = await hit[1](...path.match(hit[0]).slice(1));
+          } catch (e) {
+            node = h("div", { class: "panel" }, h("p", { class: "err" }, e.message), h("a", { href: "#/" }, "Back to the shop"));
+          }
+        }
+        if (id === renderId) $("view").replaceChildren(node);
+      }
+      window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+
+      const needLogin = () => {
+        toast("Please sign in first", true);
+        location.hash = "#/login";
+      };
+
+      /* ====== Shared actions ====== */
+      async function addToCart(productId, color) {
+        if (!session) return needLogin();
+        try {
+          const r = await api("/carts", { method: "POST", json: { productId, color: color || undefined } });
+          setBadge(r.numOfCartItems);
+          toast("Added to cart");
+        } catch (e) { toast(e.message, true); }
+      }
+      async function toggleWish(productId, btn) {
+        if (!session) return needLogin();
+        try {
+          const had = wishIds.has(productId);
+          const r = had
+            ? await api("/wishlists/" + productId, { method: "DELETE" })
+            : await api("/wishlists", { method: "POST", json: { productId } });
+          wishIds = new Set(r.data.map(String));
+          if (btn) { btn.classList.toggle("on", wishIds.has(productId)); btn.textContent = wishIds.has(productId) ? "♥" : "♡"; }
+          return !had;
+        } catch (e) { toast(e.message, true); }
+      }
+
+      function priceBlock(p) {
+        const hasDisc = p.priceAfterDiscount && p.priceAfterDiscount < p.price;
+        return h("div", { class: "price" },
+          hasDisc ? [h("span", { class: "now" }, money(p.priceAfterDiscount)), h("s", null, money(p.price))] : money(p.price));
+      }
+      function thumb(src, title) {
+        const t = h("div", { class: "thumb" }, (title || "?").charAt(0).toUpperCase());
+        if (src) {
+          const im = h("img", { src: imgUrl(src), alt: title || "", loading: "lazy" });
+          im.onerror = () => im.remove();
+          t.replaceChildren(im);
+          im.addEventListener("error", () => (t.textContent = (title || "?").charAt(0).toUpperCase()));
+        }
+        return t;
+      }
+      function productCard(p) {
+        const out = p.quantity <= 0;
+        const needsColor = p.colors && p.colors.length > 0;
+        const heart = h("button", {
+          class: "heart" + (wishIds.has(p._id) ? " on" : ""),
+          title: "Wishlist", "aria-label": "Toggle wishlist",
+          onclick: () => toggleWish(p._id, heart),
+        }, wishIds.has(p._id) ? "♥" : "♡");
+        return h("article", { class: "item" },
+          heart,
+          h("a", { href: "#/product/" + p._id }, thumb(p.imageCover, p.title)),
+          h("div", { class: "body" },
+            h("h3", null, h("a", { href: "#/product/" + p._id }, p.title)),
+            h("div", { class: "cat" }, p.category && p.category.name ? p.category.name : ""),
+            p.ratingsQuantity ? h("div", { class: "stars", title: (p.ratingsAverage || 0).toFixed(1) }, stars(p.ratingsAverage), h("span", { class: "muted" }, " (" + p.ratingsQuantity + ")")) : null,
+            priceBlock(p),
+            h("div", { class: "foot" },
+              needsColor
+                ? h("a", { class: "btn", href: "#/product/" + p._id }, "Choose options")
+                : h("button", { class: "primary", disabled: out, onclick: () => addToCart(p._id) }, out ? "Out of stock" : "Add to cart"),
+            ),
+          ),
+        );
+      }
+
+      /* ====== Home ====== */
+      const home = { page: 1, keyword: "", category: "", brand: "", sort: "", min: "", max: "" };
+      async function homePage() {
+        const [cats, brands] = await Promise.all([
+          session ? api("/categories?limit=100").then((r) => r.data).catch(() => []) : [],
+          api("/brands?limit=100").then((r) => r.data).catch(() => []),
+        ]);
+        const grid = h("div", { class: "grid" });
+        const pager = h("div", { class: "pager" });
+        const msg = h("div", { class: "err", role: "alert" });
+        const change = (k) => (e) => { home[k] = e.target.value; home.page = 1; load(); };
+
+        let timer;
+        const search = h("input", { type: "search", placeholder: "Search products", value: home.keyword,
+          oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => change("keyword")(e), 350); } });
+        const bar = h("div", { class: "toolbar" },
+          search,
+          session ? select([["", "All categories"], ...cats.map((c) => [c._id, c.name])], home.category, { onchange: change("category"), "aria-label": "Category" }) : null,
+          select([["", "All brands"], ...brands.map((b) => [b._id, brandName(b)])], home.brand, { onchange: change("brand"), "aria-label": "Brand" }),
+          select([["", "Newest"], ["price", "Price: low to high"], ["-price", "Price: high to low"], ["-ratingsAverage", "Top rated"], ["-sold", "Best sellers"]], home.sort, { onchange: change("sort"), "aria-label": "Sort" }),
+          h("input", { type: "number", min: 0, placeholder: "Min price", value: home.min, onchange: change("min"), "aria-label": "Min price" }),
+          h("input", { type: "number", min: 0, placeholder: "Max price", value: home.max, onchange: change("max"), "aria-label": "Max price" }),
+        );
+
+        async function load() {
+          msg.textContent = "";
+          const q = new URLSearchParams({ page: home.page, limit: PAGE_SIZE });
+          if (home.keyword) q.set("keyword", home.keyword);
+          if (home.category) q.set("category", home.category);
+          if (home.brand) q.set("brand", home.brand);
+          if (home.sort) q.set("sort", home.sort);
+          if (home.min) q.set("price[gte]", home.min);
+          if (home.max) q.set("price[lte]", home.max);
+          try {
+            const r = await api("/products?" + q);
+            grid.replaceChildren(...(r.data.length ? r.data.map(productCard) : [h("div", { class: "empty" }, "No products found. Try another search or filter.")]));
+            const pages = (r.paginationResult && r.paginationResult.numberOfPages) || 1;
+            pager.replaceChildren(
+              h("button", { disabled: home.page <= 1, onclick: () => { home.page--; load(); } }, "Previous"),
+              h("span", { class: "muted" }, "Page " + home.page + " of " + pages),
+              h("button", { disabled: home.page >= pages, onclick: () => { home.page++; load(); } }, "Next"),
+            );
+          } catch (e) { msg.textContent = e.message; grid.replaceChildren(); pager.replaceChildren(); }
+        }
+        load();
+        return h("div", null, bar, msg, grid, pager,
+          !session ? h("p", { class: "muted" }, "Tip: ", h("a", { href: "#/login" }, "sign in"), " to filter by category, save favorites and checkout.") : null);
+      }
+
+      /* ====== Product page ====== */
+      async function productPage(id) {
+        const p = (await api("/products/" + id)).data;
+        const gallery = [p.imageCover, ...(p.images || [])].filter(Boolean);
+        const mainBox = h("div", { class: "main-img thumb" });
+        const thumbs = h("div", { class: "thumbs" });
+        const show = (src) => {
+          mainBox.replaceChildren(thumb(src, p.title).firstChild || (p.title || "?").charAt(0));
+          [...thumbs.children].forEach((b) => b.classList.toggle("on", b.dataset.src === src));
+        };
+        gallery.forEach((src) => {
+          const im = h("img", { src: imgUrl(src), alt: "" });
+          thumbs.append(h("button", { "data-src": src, onclick: () => show(src), "aria-label": "Show image" }, im));
+        });
+        show(gallery[0]);
+
+        let color = null;
+        const chips = h("div", { class: "chips" });
+        (p.colors || []).forEach((c) => {
+          const chip = h("button", { class: "chip", onclick: () => { color = c; [...chips.children].forEach((x) => x.classList.toggle("on", x === chip)); } }, c);
+          chips.append(chip);
+        });
+        const out = p.quantity <= 0;
+        const heart = h("button", { class: wishIds.has(p._id) ? "on" : "", onclick: async () => {
+          await toggleWish(p._id); heart.textContent = wishIds.has(p._id) ? "♥ In wishlist" : "♡ Add to wishlist"; } },
+          wishIds.has(p._id) ? "♥ In wishlist" : "♡ Add to wishlist");
+
+        const reviewsBox = h("div");
+        const loadReviews = async () => {
+          const r = (await api("/products/" + id + "/reviews?limit=100&sort=-createdAt")).data;
+          reviewsBox.replaceChildren(
+            ...(r.length ? r.map((rv) => h("div", { class: "review" },
+              h("div", { class: "spread" },
+                h("span", null, h("span", { class: "stars" }, stars(rv.rating)), " ", h("span", { class: "muted" }, new Date(rv.createdAt).toLocaleDateString())),
+                session && (isAdmin() || rv.user === session.user._id)
+                  ? h("button", { class: "small danger", onclick: async () => {
+                      if (!(await ask("Delete this review?"))) return;
+                      try { await api("/reviews/" + rv._id, { method: "DELETE" }); toast("Review deleted"); render(); } catch (e) { toast(e.message, true); }
+                    } }, "Delete") : null),
+              rv.comment ? h("p", { style: "margin:4px 0 0" }, rv.comment) : null))
+              : [h("p", { class: "muted" }, "No reviews yet.")]),
+          );
+        };
+        loadReviews().catch((e) => reviewsBox.replaceChildren(h("p", { class: "err" }, e.message)));
+
+        const rating = select([5, 4, 3, 2, 1].map((n) => [n, n + " — " + stars(n)]), 5);
+        const comment = h("textarea", { rows: 3, placeholder: "Write a comment (optional)" });
+        const revMsg = h("div", { class: "err", role: "alert" });
+        const form = session
+          ? h("form", { onsubmit: async (e) => {
+              e.preventDefault(); revMsg.textContent = "";
+              try {
+                await api("/products/" + id + "/reviews", { method: "POST", json: { rating: Number(rating.value), comment: comment.value.trim() || undefined } });
+                toast("Thanks for your review"); render();
+              } catch (err) { revMsg.textContent = err.message; }
+            } },
+              h("h3", { style: "margin-bottom:8px" }, "Write a review"),
+              h("label", null, "Rating", rating), h("label", null, "Comment", comment), revMsg,
+              h("button", { class: "primary", type: "submit" }, "Submit review"))
+          : h("p", { class: "muted" }, h("a", { href: "#/login" }, "Sign in"), " to write a review.");
+
+        return h("div", null,
+          h("p", null, h("a", { href: "#/" }, "← Back to shop")),
+          h("div", { class: "panel detail" },
+            h("div", null, mainBox, thumbs),
+            h("div", null,
+              h("h1", { class: "page-title", style: "margin-bottom:4px" }, p.title),
+              h("div", { class: "cat" }, p.category && p.category.name ? p.category.name : ""),
+              p.ratingsQuantity ? h("div", { class: "stars" }, stars(p.ratingsAverage), h("span", { class: "muted" }, " " + (p.ratingsAverage || 0).toFixed(1) + " (" + p.ratingsQuantity + " reviews)")) : h("div", { class: "muted" }, "No ratings yet"),
+              h("div", { style: "font-size:24px;margin:8px 0" }, priceBlock(p)),
+              h("p", null, p.description),
+              p.colors && p.colors.length ? h("div", null, h("div", { class: "muted" }, "Color"), chips) : null,
+              h("p", { class: out ? "err" : "ok" }, out ? "Out of stock" : p.quantity + " in stock · " + (p.sold || 0) + " sold"),
+              h("div", { class: "row" },
+                h("button", { class: "primary", disabled: out, onclick: () => {
+                  if (p.colors && p.colors.length && !color) return toast("Pick a color first", true);
+                  addToCart(p._id, color); } }, "Add to cart"),
+                heart))),
+          h("div", { class: "panel" }, h("h2", { style: "margin-bottom:8px" }, "Reviews"), reviewsBox),
+          h("div", { class: "panel" }, form));
+      }
+
+      /* ====== Wishlist ====== */
+      async function wishlistPage() {
+        if (!session) { needLogin(); return h("div"); }
+        const r = await api("/wishlists");
+        wishIds = new Set(r.data.map((p) => p._id));
+        return h("div", null, h("h1", { class: "page-title" }, "My wishlist"),
+          h("div", { class: "grid" }, r.data.length ? r.data.map(productCard) : [h("div", { class: "empty" }, "Nothing here yet. Tap the heart on a product to save it.")]));
+      }
+
+      /* ====== Auth ====== */
+      function authPage(mode) {
+        const signup = mode === "signup";
+        const msg = h("div", { class: "err", role: "alert" });
+        const name = h("input", { autocomplete: "name", required: true });
+        const email = h("input", { type: "email", autocomplete: "email", required: true });
+        const pw = h("input", { type: "password", minLength: 6, autocomplete: signup ? "new-password" : "current-password", required: true });
+        const btn = h("button", { class: "primary", type: "submit" }, signup ? "Create account" : "Sign in");
+        return h("form", { class: "panel narrow", onsubmit: async (e) => {
+          e.preventDefault(); msg.textContent = ""; btn.disabled = true;
+          try {
+            if (signup) await api("/auth/signup", { method: "POST", json: { name: name.value, email: email.value, password: pw.value } });
+            const r = await api("/auth/login", { method: "POST", json: { email: email.value, password: pw.value } });
+            setSession({ token: r.token, user: { _id: r.data._id, name: r.data.name, email: r.data.email, role: r.data.role } });
+            toast("Welcome, " + r.data.name);
+            location.hash = "#/";
+          } catch (err) { msg.textContent = err.message; btn.disabled = false; }
+        } },
+          h("h1", { class: "page-title" }, signup ? "Create account" : "Sign in"),
+          signup ? h("label", null, "Name", name) : null,
+          h("label", null, "Email", email), h("label", null, "Password", pw), msg,
+          h("div", { class: "spread" }, btn,
+            signup ? h("a", { href: "#/login" }, "I have an account")
+                   : h("span", null, h("a", { href: "#/forgot" }, "Forgot password?"), " · ", h("a", { href: "#/signup" }, "Sign up"))));
+      }
+
+      function forgotPage() {
+        let step = 1, emailVal = "";
+        const box = h("div", { class: "panel narrow" });
+        const draw = () => {
+          const msg = h("div", { class: "err", role: "alert" });
+          const input = h("input", { type: step === 3 ? "password" : step === 1 ? "email" : "text", required: true, minLength: step === 3 ? 6 : undefined, autocomplete: step === 3 ? "new-password" : "off", inputMode: step === 2 ? "numeric" : undefined });
+          const labels = { 1: "Your email", 2: "6-digit code from your email", 3: "New password" };
+          box.replaceChildren(h("form", { onsubmit: async (e) => {
+            e.preventDefault(); msg.textContent = "";
+            try {
+              if (step === 1) { await api("/auth/forgetPassword", { method: "POST", json: { email: input.value } }); emailVal = input.value; toast("Code sent — check your email"); }
+              else if (step === 2) await api("/auth/verifyResetCode", { method: "POST", json: { resetCode: input.value.trim() } });
+              else { await api("/auth/resetPassword", { method: "POST", json: { email: emailVal, newPassword: input.value } }); toast("Password changed. Please sign in."); location.hash = "#/login"; return; }
+              step++; draw();
+            } catch (err) { msg.textContent = err.message; }
+          } },
+            h("h1", { class: "page-title" }, "Reset password"),
+            h("p", { class: "muted" }, "Step " + step + " of 3"),
+            h("label", null, labels[step], input), msg,
+            h("div", { class: "spread" }, h("button", { class: "primary", type: "submit" }, step === 3 ? "Change password" : "Continue"), h("a", { href: "#/login" }, "Back to sign in"))));
+        };
+        draw();
+        return box;
+      }
+
+      /* ====== Cart + checkout ====== */
+      async function cartPage() {
+        if (!session) { needLogin(); return h("div"); }
+        const root = h("div");
+        let cart = null;
+        const fetchCart = async () => {
+          try { cart = (await api("/carts")).data; } catch (e) { if (e.status === 404) cart = null; else throw e; }
+          setBadge(cart ? cart.cartItems.length : 0);
+        };
+        await fetchCart();
+
+        async function draw() {
+          if (!cart || !cart.cartItems.length) {
+            root.replaceChildren(h("h1", { class: "page-title" }, "Your cart"),
+              h("div", { class: "panel empty" }, "Your cart is empty. ", h("a", { href: "#/" }, "Start shopping")));
+            return;
+          }
+          const prods = await Promise.all(cart.cartItems.map((i) => api("/products/" + i.product).then((r) => r.data).catch(() => null)));
+          const act = async (fn) => { try { await fn(); await fetchCart(); await draw(); } catch (e) { toast(e.message, true); } };
+
+          const rows = cart.cartItems.map((it, idx) => {
+            const p = prods[idx];
+            return h("tr", null,
+              h("td", null, p ? h("img", { class: "mini", src: imgUrl(p.imageCover), alt: "" }) : null),
+              h("td", null, p ? h("a", { href: "#/product/" + p._id }, p.title) : h("span", { class: "muted" }, "Product no longer available"),
+                it.color ? h("div", { class: "cat" }, "Color: " + it.color) : null),
+              h("td", { class: "num" }, money(it.price)),
+              h("td", null, h("span", { class: "qty" },
+                h("button", { class: "small", disabled: it.quantity <= 1, "aria-label": "Decrease", onclick: () => act(() => api("/carts/" + it._id, { method: "PATCH", json: { quantity: it.quantity - 1 } })) }, "−"),
+                h("span", null, it.quantity),
+                h("button", { class: "small", "aria-label": "Increase", onclick: () => act(() => api("/carts/" + it._id, { method: "PATCH", json: { quantity: it.quantity + 1 } })) }, "+"))),
+              h("td", { class: "num" }, money(it.price * it.quantity)),
+              h("td", null, h("button", { class: "small danger", onclick: () => act(() => api("/carts/" + it._id, { method: "DELETE" })) }, "Remove")));
+          });
+
+          const coupon = h("input", { placeholder: "Coupon code", value: cart.coupon || "", style: "flex:1;min-width:0" });
+          const hasDisc = cart.totalPriceAfterDiscount != null && cart.totalPriceAfterDiscount < cart.totalCartPrice;
+          const finalTotal = hasDisc ? cart.totalPriceAfterDiscount : cart.totalCartPrice;
+
+          const addr = { details: h("input", { required: true }), phone: h("input", { type: "tel", required: true }), city: h("input", { required: true }), postalCode: h("input") };
+          let pay = "cash";
+          const msg = h("div", { class: "err", role: "alert" });
+          const placeBtn = h("button", { class: "primary", type: "submit" }, "Place order");
+          const payRadio = (val, label) => h("label", { style: "display:inline-flex;gap:6px;align-items:center;margin-right:16px;color:var(--ink)" },
+            h("input", { type: "radio", name: "pay", checked: val === pay, style: "width:auto;margin:0", onchange: () => { pay = val; placeBtn.textContent = val === "cash" ? "Place order" : "Pay with card"; } }), label);
+
+          const checkout = h("form", { class: "panel", onsubmit: async (e) => {
+            e.preventDefault(); msg.textContent = ""; placeBtn.disabled = true;
+            const shippingAddress = Object.fromEntries(Object.entries(addr).map(([k, el]) => [k, el.value.trim()]));
+            try {
+              if (pay === "card") {
+                const r = await api("/orders/checkout-session", { method: "POST", json: { shippingAddress } });
+                window.location.href = r.url;
+              } else {
+                const r = await api("/orders", { method: "POST", json: { shippingAddress } });
+                setBadge(0);
+                root.replaceChildren(h("div", { class: "panel narrow" },
+                  h("h1", { class: "page-title" }, "Order placed ✓"),
+                  h("p", null, "Order ", h("strong", null, "#" + r.data._id.slice(-6).toUpperCase()), " · total ", h("strong", null, money(r.data.totalOrderPrice))),
+                  h("p", { class: "muted" }, "Payment on delivery."),
+                  h("a", { class: "btn primary", href: "#/" }, "Continue shopping")));
+              }
+            } catch (err) { msg.textContent = err.message; placeBtn.disabled = false; }
+          } },
+            h("h2", { style: "margin-bottom:12px" }, "Shipping & payment"),
+            h("label", null, "Address", addr.details),
+            h("div", { class: "form-grid" }, h("label", null, "Phone", addr.phone), h("label", null, "City", addr.city), h("label", null, "Postal code (optional)", addr.postalCode)),
+            h("div", { style: "margin:4px 0 12px" }, payRadio("cash", "Cash on delivery"), payRadio("card", "Card (Stripe)")),
+            msg, placeBtn);
+
+          root.replaceChildren(
+            h("h1", { class: "page-title" }, "Your cart"),
+            h("div", { class: "cart-layout" },
+              h("div", null,
+                h("div", { class: "panel table-wrap" }, h("table", null,
+                  h("thead", null, h("tr", null, h("th"), h("th", null, "Product"), h("th", { class: "num" }, "Price"), h("th", null, "Qty"), h("th", { class: "num" }, "Subtotal"), h("th"))),
+                  h("tbody", null, rows))),
+                h("button", { class: "danger", onclick: async () => { if (await ask("Remove everything from your cart?")) act(() => api("/carts", { method: "DELETE" })); } }, "Clear cart")),
+              h("div", null,
+                h("div", { class: "panel" },
+                  h("div", { class: "row", style: "margin-bottom:12px;flex-wrap:nowrap" }, coupon,
+                    h("button", { onclick: async () => { try { await api("/carts/applyCoupon", { method: "PATCH", json: { coupon: coupon.value.trim() } }); toast("Coupon applied"); await fetchCart(); draw(); } catch (e) { toast(e.message, true); } } }, "Apply")),
+                  h("div", { class: "sum-line" }, h("span", null, "Subtotal"), h("span", null, money(cart.totalCartPrice))),
+                  hasDisc ? h("div", { class: "sum-line ok" }, h("span", null, "Coupon " + (cart.coupon || "")), h("span", null, "− " + money(cart.totalCartPrice - cart.totalPriceAfterDiscount))) : null,
+                  h("div", { class: "sum-line total" }, h("span", null, "Total"), h("span", null, money(finalTotal)))),
+                checkout)));
+        }
+        await draw();
+        return root;
+      }
+
+      /* ====== Admin ====== */
+      const ADMIN_TABS = [["products", "Products"], ["categories", "Categories"], ["brands", "Brands"], ["subcategories", "Subcategories"], ["coupons", "Coupons"], ["users", "Users"]];
+      const dateOnly = (d) => (d ? new Date(d).toISOString().slice(0, 10) : "");
+
+      async function adminPage(tab) {
+        if (!isAdmin()) return h("div", { class: "panel" }, h("p", { class: "err" }, "This area is for admins only."), h("a", { href: "#/login" }, "Sign in as admin"));
+        tab = tab || "products";
+        const tabs = h("div", { class: "tabs" }, ADMIN_TABS.map(([k, l]) => h("a", { href: "#/admin/" + k, class: k === tab ? "on" : "" }, l)));
+        const body = tab === "products" ? await adminProducts() : await adminSimple(tab);
+        return h("div", null, h("h1", { class: "page-title" }, "Admin"), tabs, body);
+      }
+
+      /* Generic CRUD for: categories, brands, subcategories, coupons, users */
+      const SIMPLE = {
+        categories: { path: "/categories", label: "category",
+          cols: [["Name", (x) => x.name]],
+          fields: [{ k: "name", label: "Name" }] },
+        brands: { path: "/brands", label: "brand",
+          cols: [["Title", (x) => brandName(x)]],
+          fields: [{ k: "title", label: "Title" }] },
+        subcategories: { path: "/subcategories", label: "subcategory",
+          cols: [["Name", (x) => x.name], ["Category", (x, ctx) => ctx.catName(x.category)]],
+          fields: [{ k: "name", label: "Name" }, { k: "category", label: "Category", type: "select", from: "categories" }] },
+        coupons: { path: "/coupons", label: "coupon",
+          cols: [["Code", (x) => x.name], ["Discount", (x) => x.discount + "%"], ["Expires", (x) => dateOnly(x.expire)]],
+          fields: [{ k: "name", label: "Code" }, { k: "discount", label: "Discount %", type: "number", min: 1, max: 100 }, { k: "expire", label: "Expires on", type: "date", get: (x) => dateOnly(x.expire) }] },
+        users: { path: "/users", label: "user",
+          cols: [["Name", (x) => x.name], ["Email", (x) => x.email], ["Role", (x) => x.role], ["Active", (x) => (x.active ? "yes" : "no")]],
+          fields: [{ k: "name", label: "Name" }, { k: "email", label: "Email", type: "email" }, { k: "password", label: "Password", type: "password", createOnly: true },
+                   { k: "role", label: "Role", type: "select", options: [["user", "user"], ["admin", "admin"]] }] },
+      };
+
+      async function adminSimple(tab) {
+        const cfg = SIMPLE[tab];
+        if (!cfg) return h("p", { class: "err" }, "Unknown section");
+        const cats = tab === "subcategories" ? (await api("/categories?limit=100")).data : [];
+        const ctx = { catName: (id) => (cats.find((c) => c._id === (id && id._id ? id._id : id)) || {}).name || "—" };
+        const list = (await api(cfg.path + "?limit=200&sort=-createdAt")).data;
+        let editing = null;
+        const box = h("div");
+        const msg = h("div", { class: "err", role: "alert" });
+
+        const draw = () => {
+          const inputs = {};
+          const fields = cfg.fields.filter((f) => !(editing && f.createOnly));
+          const formEls = fields.map((f) => {
+            let el;
+            const cur = editing ? (f.get ? f.get(editing) : editing[f.k]) : "";
+            if (f.type === "select") {
+              const opts = f.options || cats.map((c) => [c._id, c.name]);
+              el = select(opts, editing ? (editing[f.k] && editing[f.k]._id) || editing[f.k] : opts[0] && opts[0][0]);
+            } else el = h("input", { type: f.type || "text", required: true, min: f.min, max: f.max, value: cur == null ? "" : cur });
+            inputs[f.k] = el;
+            return h("label", null, f.label, el);
+          });
+          const form = h("form", { class: "panel", onsubmit: async (e) => {
+            e.preventDefault(); msg.textContent = "";
+            const json = {};
+            fields.forEach((f) => (json[f.k] = f.type === "number" ? Number(inputs[f.k].value) : inputs[f.k].value));
+            try {
+              if (editing) await api(cfg.path + "/" + editing._id, { method: "PATCH", json });
+              else await api(cfg.path, { method: "POST", json });
+              toast(editing ? "Saved" : "Created");
+              render();
+            } catch (err) { msg.textContent = err.message; }
+          } },
+            h("h2", { style: "margin-bottom:12px" }, (editing ? "Edit " : "Add ") + cfg.label),
+            h("div", { class: "form-grid" }, formEls), msg,
+            h("div", { class: "row" }, h("button", { class: "primary", type: "submit" }, editing ? "Save changes" : "Add"),
+              editing ? h("button", { type: "button", onclick: () => { editing = null; draw(); } }, "Cancel") : null));
+
+          const table = h("div", { class: "panel table-wrap" }, h("table", null,
+            h("thead", null, h("tr", null, cfg.cols.map(([l]) => h("th", null, l)), h("th"))),
+            h("tbody", null, list.length ? list.map((x) => h("tr", null,
+              cfg.cols.map(([, fn]) => h("td", null, String(fn(x, ctx)))),
+              h("td", { class: "num" }, h("div", { class: "row end" },
+                h("button", { class: "small", onclick: () => { editing = x; draw(); window.scrollTo(0, 0); } }, "Edit"),
+                h("button", { class: "small danger", onclick: async () => {
+                  if (!(await ask("Delete this " + cfg.label + "?"))) return;
+                  try { await api(cfg.path + "/" + x._id, { method: "DELETE" }); toast("Deleted"); render(); } catch (e) { toast(e.message, true); }
+                } }, "Delete"))))) : h("tr", null, h("td", { colspan: 5, class: "muted" }, "Nothing here yet.")))));
+          box.replaceChildren(form, table);
+        };
+        draw();
+        return box;
+      }
+
+      async function adminProducts() {
+        const [cats, brands, list] = await Promise.all([
+          api("/categories?limit=100").then((r) => r.data),
+          api("/brands?limit=100").then((r) => r.data).catch(() => []),
+          api("/products?limit=200&sort=-createdAt").then((r) => r.data),
+        ]);
+        let editing = null;
+        const box = h("div");
+        const msg = h("div", { class: "err", role: "alert" });
+
+        const draw = () => {
+          const e = editing;
+          const f = {
+            title: h("input", { required: true, minLength: 3, value: e ? e.title : "" }),
+            description: h("textarea", { rows: 3, required: true, minLength: 20, value: e ? e.description : "", placeholder: "At least 20 characters" }),
+            price: h("input", { type: "number", min: 0, step: "any", required: true, value: e ? e.price : "" }),
+            priceAfterDiscount: h("input", { type: "number", min: 0, step: "any", value: e && e.priceAfterDiscount ? e.priceAfterDiscount : "" }),
+            quantity: h("input", { type: "number", min: 0, required: true, value: e ? e.quantity : "" }),
+            colors: h("input", { placeholder: "red, blue, black", value: e ? (e.colors || []).join(", ") : "" }),
+            category: select(cats.map((c) => [c._id, c.name]), e ? e.category && e.category._id : cats[0] && cats[0]._id),
+            brand: select([["", "— none —"], ...brands.map((b) => [b._id, brandName(b)])], e ? e.brand : ""),
+            cover: h("input", { type: "file", accept: "image/*", required: !e }),
+            images: h("input", { type: "file", accept: "image/*", multiple: true }),
+          };
+          const colors = () => f.colors.value.split(",").map((s) => s.trim()).filter(Boolean);
+          const form = h("form", { class: "panel", onsubmit: async (ev) => {
+            ev.preventDefault(); msg.textContent = "";
+            try {
+              if (e) {
+                // editing: JSON patch (images can't be changed from here)
+                const json = { title: f.title.value, description: f.description.value, price: Number(f.price.value), quantity: Number(f.quantity.value), colors: colors() };
+                if (f.priceAfterDiscount.value) json.priceAfterDiscount = Number(f.priceAfterDiscount.value);
+                if (f.brand.value) json.brand = f.brand.value;
+                await api("/products/" + e._id, { method: "PATCH", json });
+              } else {
+                if (f.images.files.length > 5) throw new Error("Max 5 extra images");
+                const fd = new FormData();
+                ["title", "description", "price", "quantity"].forEach((k) => fd.append(k, f[k].value));
+                if (f.priceAfterDiscount.value) fd.append("priceAfterDiscount", f.priceAfterDiscount.value);
+                fd.append("category", f.category.value);
+                if (f.brand.value) fd.append("brand", f.brand.value);
+                colors().forEach((c, i) => fd.append("colors[" + i + "]", c));
+                fd.append("imageCover", f.cover.files[0]);
+                [...f.images.files].forEach((file) => fd.append("images", file));
+                await api("/products", { method: "POST", form: fd });
+              }
+              toast(e ? "Saved" : "Product created");
+              render();
+            } catch (err) { msg.textContent = err.message; }
+          } },
+            h("h2", { style: "margin-bottom:12px" }, e ? "Edit product" : "Add product"),
+            h("div", { class: "form-grid" },
+              h("label", { class: "full" }, "Title", f.title),
+              h("label", { class: "full" }, "Description", f.description),
+              h("label", null, "Price", f.price),
+              h("label", null, "Price after discount (optional)", f.priceAfterDiscount),
+              h("label", null, "Quantity", f.quantity),
+              h("label", null, "Colors (comma separated)", f.colors),
+              h("label", null, "Category", f.category),
+              h("label", null, "Brand", f.brand),
+              e ? null : [h("label", null, "Cover image", f.cover), h("label", null, "More images (up to 5)", f.images)]),
+            e ? h("p", { class: "muted" }, "Images and category can't be changed while editing.") : null,
+            msg,
+            h("div", { class: "row" }, h("button", { class: "primary", type: "submit" }, e ? "Save changes" : "Add product"),
+              e ? h("button", { type: "button", onclick: () => { editing = null; draw(); } }, "Cancel") : null));
+          if (e) form.querySelector("select").disabled = true;
+
+          const table = h("div", { class: "panel table-wrap" }, h("table", null,
+            h("thead", null, h("tr", null, h("th"), h("th", null, "Title"), h("th", null, "Category"), h("th", { class: "num" }, "Price"), h("th", { class: "num" }, "Stock"), h("th", { class: "num" }, "Sold"), h("th"))),
+            h("tbody", null, list.length ? list.map((p) => h("tr", null,
+              h("td", null, p.imageCover ? h("img", { class: "mini", src: imgUrl(p.imageCover), alt: "" }) : null),
+              h("td", null, h("a", { href: "#/product/" + p._id }, p.title)),
+              h("td", null, p.category && p.category.name ? p.category.name : ""),
+              h("td", { class: "num" }, money(p.price)), h("td", { class: "num" }, p.quantity), h("td", { class: "num" }, p.sold || 0),
+              h("td", { class: "num" }, h("div", { class: "row end" },
+                h("button", { class: "small", onclick: () => { editing = p; draw(); window.scrollTo(0, 0); } }, "Edit"),
+                h("button", { class: "small danger", onclick: async () => {
+                  if (!(await ask("Delete “" + p.title + "”?"))) return;
+                  try { await api("/products/" + p._id, { method: "DELETE" }); toast("Deleted"); render(); } catch (er) { toast(er.message, true); }
+                } }, "Delete"))))) : h("tr", null, h("td", { colspan: 7, class: "muted" }, "No products yet.")))));
+          box.replaceChildren(form, table);
+        };
+        draw();
+        return box;
+      }
+
+      /* ====== Start ====== */
+      render();
+      if (session) refreshUserData();
+    </script>
+  </body>
+</html>
